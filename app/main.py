@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
@@ -12,12 +13,13 @@ settings = get_settings()
 configure_logging(settings.app_log_level)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title=settings.app_name)
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    logger.info("Starting service '%s' in env '%s'", settings.app_name, settings.app_env)
+    yield
+
+
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(ingest_router)
 app.include_router(ask_router)
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    logger.info("Starting service '%s' in env '%s'", settings.app_name, settings.app_env)

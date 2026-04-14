@@ -82,7 +82,15 @@ class EvaluationService:
         self, answer: str, context_chunks: list[str], had_enough_context: bool
     ) -> float:
         if not had_enough_context:
-            return 1.0 if "not have enough" in answer.lower() else 0.0
+            lowered = answer.lower()
+            insufficient_markers = (
+                "not have enough",
+                "do not have enough",
+                "insufficient context",
+                "no tengo suficiente",
+                "contexto insuficiente",
+            )
+            return 1.0 if any(marker in lowered for marker in insufficient_markers) else 0.0
         if not context_chunks:
             return 0.0
         answer_tokens = {token for token in answer.lower().split() if len(token) > 3}

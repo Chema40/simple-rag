@@ -50,7 +50,7 @@ class LLMService:
         self._client = client or RuleBasedClient()
 
     def rewrite_query(self, question: str) -> str:
-        prompt = f"Original question:\n{question}\n\nRewritten query:"
+        prompt = f"Pregunta original:\n{question}\n\nConsulta reescrita:"
         rewritten = self._client.generate(
             system_prompt=SYSTEM_QUERY_REWRITE,
             user_prompt=prompt,
@@ -67,17 +67,17 @@ class LLMService:
 
     def answer_without_rag(self, question: str) -> str:
         prompt = (
-            "Answer the user concisely. If the answer is uncertain, state uncertainty.\n\n"
-            f"Question:\n{question}"
+            "Responde al usuario de forma concisa. Si hay incertidumbre, indícalo.\n\n"
+            f"Pregunta:\n{question}"
         )
         answer = self._client.generate(
-            system_prompt="You are a concise and honest assistant.",
+            system_prompt="Eres un asistente conciso y honesto.",
             user_prompt=prompt,
         ).strip()
-        return answer or "I do not have enough information to answer that confidently."
+        return answer or "No tengo suficiente información para responder con confianza."
 
     def insufficient_context_answer(self) -> str:
         return (
-            "I do not have enough reliable context in the indexed documents to answer this "
-            "question."
+            "No tengo suficiente contexto confiable en los documentos indexados para "
+            "responder esta pregunta."
         )

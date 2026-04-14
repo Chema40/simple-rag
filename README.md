@@ -214,11 +214,9 @@ Salida esperada:
 - Heurísticas de relevancia/groundedness son básicas.
 - Chunking por caracteres (simple, no semántico por párrafo).
 - Falta autenticación/autorización y límites de rate en la API.
-- `startup` usa `@app.on_event`, que FastAPI marca como deprecado frente a `lifespan`.
 
 ## Mejoras futuras
 
-- Migrar startup a `lifespan`.
 - Añadir observabilidad (trazas/métricas por request).
 - Ajustar scoring de suficiencia con calibración sobre dataset real.
 - Soportar loaders adicionales (PDF, DOCX) y normalización avanzada.

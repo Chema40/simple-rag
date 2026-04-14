@@ -9,7 +9,10 @@ class _AnswerServiceStub:
         del namespace, top_k
         if "sin contexto" in question:
             return AnswerResult(
-                answer="I do not have enough reliable context in the indexed documents to answer this question.",
+                answer=(
+                    "No tengo suficiente contexto confiable en los documentos "
+                    "indexados para responder esta pregunta."
+                ),
                 decision=RagDecision.USE_RAG,
                 context_status=ContextStatus.INSUFFICIENT,
                 response_type=ResponseType.INSUFFICIENT_CONTEXT,
