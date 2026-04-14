@@ -18,15 +18,24 @@ class Settings(BaseSettings):
 
     openai_api_key: str | None = Field(default=None, alias="OPENAI_API_KEY")
     openai_model: str = Field(default="gpt-4o-mini", alias="OPENAI_MODEL")
+    embedding_model: str = Field(
+        default="text-embedding-3-small", alias="EMBEDDING_MODEL"
+    )
 
     vector_store_dir: Path = Field(
         default=Path("data/vector_store"), alias="VECTOR_STORE_DIR"
+    )
+    vector_store_collection: str = Field(
+        default="pt_ai_engineer", alias="VECTOR_STORE_COLLECTION"
     )
     raw_data_dir: Path = Field(default=Path("data/raw"), alias="RAW_DATA_DIR")
     processed_data_dir: Path = Field(
         default=Path("data/processed"), alias="PROCESSED_DATA_DIR"
     )
     eval_data_dir: Path = Field(default=Path("data/eval"), alias="EVAL_DATA_DIR")
+    chunk_size: int = Field(default=800, alias="CHUNK_SIZE")
+    chunk_overlap: int = Field(default=120, alias="CHUNK_OVERLAP")
+    retrieval_top_k: int = Field(default=4, alias="RETRIEVAL_TOP_K")
 
 
 @lru_cache(maxsize=1)

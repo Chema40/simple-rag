@@ -14,6 +14,14 @@ class RetrievedChunk:
 
 
 @dataclass(slots=True)
+class DocumentChunk:
+    chunk_id: str
+    document_id: str
+    text: str
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(slots=True)
 class RetrievedContext:
     query_used: str
     chunks: list[RetrievedChunk] = field(default_factory=list)
