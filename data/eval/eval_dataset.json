@@ -1,0 +1,20 @@
+[
+  {
+    "case_id": "vacations_days",
+    "question": "Cuantos dias de vacaciones tiene cada empleado?",
+    "expected_answer": "23 dias laborables",
+    "should_have_context": true
+  },
+  {
+    "case_id": "vpn_requirement",
+    "question": "Que requisito tiene el acceso VPN?",
+    "expected_answer": "autenticacion multifactor",
+    "should_have_context": true
+  },
+  {
+    "case_id": "insufficient_context",
+    "question": "Cual es la politica de bonus anual?",
+    "expected_answer": null,
+    "should_have_context": false
+  }
+]
