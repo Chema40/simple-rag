@@ -5,7 +5,7 @@ from app.main import app
 
 
 class _OkAnswerService:
-    def answer(self, question, namespace, top_k):
+    def answer(self, question: str, namespace: str, top_k: int | None):
         del question, namespace, top_k
         return AnswerResult(
             answer="Respuesta desde test",
@@ -26,7 +26,7 @@ class _OkAnswerService:
 
 
 class _ValueErrorAnswerService:
-    def answer(self, question, namespace, top_k):
+    def answer(self, question: str, namespace: str, top_k: int | None):
         del question, namespace, top_k
         raise ValueError("invalid question")
 

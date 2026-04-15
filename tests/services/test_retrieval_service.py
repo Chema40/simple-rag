@@ -3,10 +3,10 @@ from app.services.retrieval_service import RetrievalService
 
 
 class _RetrieverStub:
-    def __init__(self):
-        self.last_call = None
+    def __init__(self) -> None:
+        self.last_call: dict[str, object] | None = None
 
-    def retrieve(self, namespace, query, top_k):
+    def retrieve(self, namespace: str, query: str, top_k: int) -> RetrievedContext:
         self.last_call = {"namespace": namespace, "query": query, "top_k": top_k}
         return RetrievedContext(
             query_used=query,

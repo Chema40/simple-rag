@@ -5,7 +5,7 @@ from app.main import app
 
 
 class _OkIngestionService:
-    def ingest(self, documents, namespace):
+    def ingest(self, documents: list, namespace: str) -> IngestionResult:
         assert documents
         return IngestionResult(
             namespace=namespace,
@@ -15,7 +15,7 @@ class _OkIngestionService:
 
 
 class _FailingIngestionService:
-    def ingest(self, documents, namespace):
+    def ingest(self, documents: list, namespace: str) -> IngestionResult:
         del documents, namespace
         raise IngestionError("broken ingestion")
 

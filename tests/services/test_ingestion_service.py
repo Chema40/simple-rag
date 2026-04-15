@@ -7,10 +7,10 @@ from app.services.ingestion_service import IngestionService
 
 
 class _ChunkerStub:
-    def __init__(self, chunks_by_text):
+    def __init__(self, chunks_by_text: dict[str, list[str]]) -> None:
         self._chunks_by_text = chunks_by_text
 
-    def split(self, document_id: str, text: str):
+    def split(self, document_id: str, text: str) -> list[DocumentChunk]:
         templates = self._chunks_by_text.get(text, [])
         return [
             DocumentChunk(
@@ -24,10 +24,17 @@ class _ChunkerStub:
 
 
 class _RetrieverStub:
-    def __init__(self):
-        self.calls = []
+    def __init__(self) -> None:
+        self.calls: list[dict[str, object]] = []
 
-    def index_chunks(self, namespace, chunk_ids, document_ids, texts, metadatas):
+    def index_chunks(
+        self,
+        namespace: str,
+        chunk_ids: list[str],
+        document_ids: list[str],
+        texts: list[str],
+        metadatas: list[dict],
+    ) -> int:
         self.calls.append(
             {
                 "namespace": namespace,

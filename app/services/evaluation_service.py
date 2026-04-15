@@ -20,20 +20,20 @@ class EvaluationService:
                 question=case.question,
                 namespace=namespace,
             )
-            had_enough_context = answer_result.context_status == ContextStatus.SUFFICIENT
+            has_sufficient_context = answer_result.context_status == ContextStatus.SUFFICIENT
             relevance = self._compute_relevance(case.question, answer_result.answer)
             groundedness = self._compute_groundedness(
                 answer_result.answer,
                 [source.text for source in answer_result.sources],
-                had_enough_context,
+                has_sufficient_context,
             )
-            passed = had_enough_context == case.should_have_context
+            passed = has_sufficient_context == case.should_have_context
             results.append(
                 EvaluationResult(
                     case_id=case.case_id,
                     relevance_score=relevance,
                     groundedness_score=groundedness,
-                    had_enough_context=had_enough_context,
+                    had_enough_context=has_sufficient_context,
                     passed=passed,
                     notes=None,
                 )

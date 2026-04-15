@@ -1,5 +1,5 @@
 from app.domain.enums import ContextStatus, RagDecision, ResponseType
-from app.domain.models import AnswerResult, RetrievedContext
+from app.domain.models import AnswerResult, RetrievedChunk, RetrievedContext
 from app.services.agent_service import AgentService
 from app.services.llm_service import LLMService
 from app.services.retrieval_service import RetrievalService
@@ -51,13 +51,9 @@ class AnswerService:
             rewritten_query=None,
         )
         if not retry_plan.should_retry:
-            return AnswerResult(
-                answer=self._llm_service.insufficient_context_answer(),
-                decision=RagDecision.USE_RAG,
-                context_status=ContextStatus.INSUFFICIENT,
-                response_type=ResponseType.INSUFFICIENT_CONTEXT,
+            return self._build_insufficient_context_answer(
+                chunks=initial_context.chunks,
                 rewritten_query=None,
-                sources=initial_context.chunks,
             )
 
         rewritten_query = self._llm_service.rewrite_query(question)
@@ -72,13 +68,9 @@ class AnswerService:
                 rewritten_query=rewritten_query,
             )
 
-        return AnswerResult(
-            answer=self._llm_service.insufficient_context_answer(),
-            decision=RagDecision.USE_RAG,
-            context_status=ContextStatus.INSUFFICIENT,
-            response_type=ResponseType.INSUFFICIENT_CONTEXT,
+        return self._build_insufficient_context_answer(
+            chunks=retry_context.chunks,
             rewritten_query=rewritten_query,
-            sources=retry_context.chunks,
         )
 
     def _retrieve(self, query: str, namespace: str, top_k: int) -> RetrievedContext:
@@ -101,4 +93,18 @@ class AnswerService:
             response_type=ResponseType.GROUNDED,
             rewritten_query=rewritten_query,
             sources=context.chunks,
+        )
+
+    def _build_insufficient_context_answer(
+        self,
+        chunks: list[RetrievedChunk],
+        rewritten_query: str | None,
+    ) -> AnswerResult:
+        return AnswerResult(
+            answer=self._llm_service.insufficient_context_answer(),
+            decision=RagDecision.USE_RAG,
+            context_status=ContextStatus.INSUFFICIENT,
+            response_type=ResponseType.INSUFFICIENT_CONTEXT,
+            rewritten_query=rewritten_query,
+            sources=chunks,
         )

@@ -1,6 +1,6 @@
-# PT AI Engineer - FastAPI + RAG + Simple Agent
+# API Conversacional - FastAPI + RAG + Simple Agent
 
-API en FastAPI para una prueba técnica de asistente conversacional con:
+API en FastAPI para un asistente conversacional con:
 - ingestión de documentos
 - recuperación semántica (RAG)
 - lógica simple y explícita de agente

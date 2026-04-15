@@ -5,7 +5,12 @@ from app.services.evaluation_service import EvaluationService
 
 
 class _AnswerServiceStub:
-    def answer(self, question, namespace, top_k=None):
+    def answer(
+        self,
+        question: str,
+        namespace: str,
+        top_k: int | None = None,
+    ) -> AnswerResult:
         del namespace, top_k
         if "sin contexto" in question:
             return AnswerResult(

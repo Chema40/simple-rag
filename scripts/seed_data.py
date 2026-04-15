@@ -1,15 +1,15 @@
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.core.config import get_settings
+from app.api.deps import get_vector_store
 from app.rag.chunker import TextChunker
 from app.rag.embedder import HashEmbedder
 from app.rag.retriever import Retriever
-from app.rag.vector_store import ChromaVectorStore, InMemoryVectorStore, VectorStore
 from app.schemas.documents import DocumentItem
 from app.services.ingestion_service import IngestionService
 
@@ -48,17 +48,6 @@ SEED_DOCUMENTS = [
 ]
 
 
-def _build_vector_store() -> VectorStore:
-    settings = get_settings()
-    try:
-        return ChromaVectorStore(
-            persist_directory=settings.vector_store_dir,
-            collection_name=settings.vector_store_collection,
-        )
-    except RuntimeError:
-        return InMemoryVectorStore()
-
-
 def main(namespace: str = DEFAULT_NAMESPACE) -> None:
     settings = get_settings()
     chunker = TextChunker(
@@ -67,7 +56,7 @@ def main(namespace: str = DEFAULT_NAMESPACE) -> None:
     )
     retriever = Retriever(
         embedder=HashEmbedder(),
-        vector_store=_build_vector_store(),
+        vector_store=get_vector_store(),
     )
     ingestion_service = IngestionService(chunker=chunker, retriever=retriever)
     result = ingestion_service.ingest(documents=SEED_DOCUMENTS, namespace=namespace)

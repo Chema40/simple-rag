@@ -20,7 +20,7 @@ class IngestionService:
         chunk_ids: list[str] = []
         document_ids: list[str] = []
         texts: list[str] = []
-        metadatas: list[dict] = []
+        chunk_metadatas: list[dict] = []
         ingested_documents = 0
 
         for document in documents:
@@ -36,7 +36,7 @@ class IngestionService:
                 document_ids.append(chunk.document_id)
                 texts.append(chunk.text)
                 metadata = {"source": document.source, **document.metadata, **chunk.metadata}
-                metadatas.append(metadata)
+                chunk_metadatas.append(metadata)
             ingested_documents += 1
 
         if not chunk_ids:
@@ -47,7 +47,7 @@ class IngestionService:
             chunk_ids=chunk_ids,
             document_ids=document_ids,
             texts=texts,
-            metadatas=metadatas,
+            metadatas=chunk_metadatas,
         )
 
         return IngestionResult(
