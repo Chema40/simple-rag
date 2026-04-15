@@ -218,6 +218,7 @@ python scripts/run_eval.py
 ```
 
 `run_eval.py` usa `HashEmbedder` + `RuleBasedClient` para evitar coste de inferencia y mantener resultados reproducibles.
+Además, usa un vector store aislado para evaluación (`data/vector_store/eval_hash`) y una colección dedicada para evitar colisiones de dimensión con el runtime API.
 
 Salida esperada:
 - métricas agregadas (`avg_relevance`, `avg_groundedness`, `pass_rate`)
@@ -246,5 +247,4 @@ Salida esperada:
 
 - Añadir observabilidad (trazas/métricas por request).
 - Ajustar scoring de suficiencia con calibración sobre dataset real.
-- Soportar loaders adicionales (PDF, DOCX) y normalización avanzada.
 - Añadir tests de integración end-to-end con fixtures de datos.

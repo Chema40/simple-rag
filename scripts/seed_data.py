@@ -48,11 +48,18 @@ SEED_DOCUMENTS = [
 ]
 
 
-def build_script_vector_store(settings: Settings) -> VectorStore:
+def build_script_vector_store(
+    settings: Settings,
+    *,
+    persist_directory: Path | None = None,
+    collection_name: str | None = None,
+) -> VectorStore:
+    target_directory = persist_directory or settings.vector_store_dir
+    target_collection = collection_name or settings.vector_store_collection
     try:
         return ChromaVectorStore(
-            persist_directory=settings.vector_store_dir,
-            collection_name=settings.vector_store_collection,
+            persist_directory=target_directory,
+            collection_name=target_collection,
         )
     except RuntimeError:
         return InMemoryVectorStore()

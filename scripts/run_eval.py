@@ -33,7 +33,15 @@ def main(namespace: str = DEFAULT_NAMESPACE) -> None:
     if not dataset_path.exists():
         raise FileNotFoundError(f"Missing evaluation dataset: {dataset_path}")
 
-    vector_store = build_script_vector_store(settings)
+    # Keep evaluation storage isolated from runtime storage to avoid
+    # Chroma embedding-dimension collisions (e.g. 1536 vs 64).
+    eval_vector_store_dir = settings.vector_store_dir / "eval_hash"
+    eval_collection_name = f"{settings.vector_store_collection}_eval_hash"
+    vector_store = build_script_vector_store(
+        settings,
+        persist_directory=eval_vector_store_dir,
+        collection_name=eval_collection_name,
+    )
     retriever = Retriever(
         embedder=HashEmbedder(),
         vector_store=vector_store,
