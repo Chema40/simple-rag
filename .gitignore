@@ -12,3 +12,4 @@ data/vector_store/*
 !data/vector_store/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+**/AGENTS.md
