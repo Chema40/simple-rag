@@ -18,6 +18,7 @@ def ask_question(
     request: AskRequest,
     answer_service: AnswerService = Depends(get_answer_service),
 ) -> AskResponse:
+    """Gestiona `/ask` y adapta la salida del servicio al contrato HTTP."""
     try:
         result = answer_service.answer(
             question=request.question,

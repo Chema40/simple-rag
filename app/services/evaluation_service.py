@@ -7,12 +7,14 @@ from app.services.answer_service import AnswerService
 
 
 class EvaluationService:
-    """Runs a lightweight and reproducible evaluation over an eval dataset."""
+    """Ejecuta una evaluación ligera y reproducible sobre un dataset."""
 
     def __init__(self, answer_service: AnswerService) -> None:
+        """Recibe el servicio de respuestas a evaluar."""
         self._answer_service = answer_service
 
     def run(self, cases: list[EvaluationCaseItem], namespace: str) -> EvaluationSummaryResponse:
+        """Ejecuta todos los casos y devuelve métricas agregadas y por caso."""
         results: list[EvaluationResult] = []
 
         for case in cases:
@@ -82,6 +84,7 @@ class EvaluationService:
         )
 
     def _compute_relevance(self, question: str, answer: str) -> float:
+        """Calcula relevancia por solapamiento simple entre pregunta y respuesta."""
         question_terms = {term for term in question.lower().split() if len(term) > 2}
         answer_terms = {term for term in answer.lower().split() if len(term) > 2}
         if not question_terms:
@@ -92,6 +95,7 @@ class EvaluationService:
     def _compute_groundedness(
         self, answer: str, context_chunks: list[str], had_enough_context: bool
     ) -> float:
+        """Estima groundedness según solapamiento con contexto o respuesta de insuficiencia."""
         if not had_enough_context:
             lowered = answer.lower()
             insufficient_markers = (
@@ -114,6 +118,7 @@ class EvaluationService:
         return round(min(1.0, overlap / len(answer_tokens)), 4)
 
     def _compute_expected_answer_match(self, expected_answer: str | None, answer: str) -> float | None:
+        """Calcula coincidencia con la respuesta esperada si está disponible."""
         if not expected_answer:
             return None
         expected_tokens = {

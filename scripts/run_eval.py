@@ -21,6 +21,7 @@ from scripts.seed_data import DEFAULT_NAMESPACE, SEED_DOCUMENTS, build_script_ve
 
 
 def _load_eval_cases(dataset_path: Path) -> list[EvaluationCaseItem]:
+    """Carga y valida casos de evaluación desde un JSON."""
     payload = json.loads(dataset_path.read_text(encoding="utf-8"))
     if not isinstance(payload, list):
         raise ValueError("Evaluation dataset must be a JSON list.")
@@ -28,6 +29,7 @@ def _load_eval_cases(dataset_path: Path) -> list[EvaluationCaseItem]:
 
 
 def main(namespace: str = DEFAULT_NAMESPACE) -> None:
+    """Ejecuta evaluación end-to-end sobre el dataset configurado."""
     settings = get_settings()
     dataset_path = settings.eval_data_dir / "eval_dataset.json"
     if not dataset_path.exists():

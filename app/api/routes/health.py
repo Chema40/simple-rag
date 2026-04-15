@@ -9,6 +9,7 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health", response_model=HealthResponse)
 def get_health(settings: Settings = Depends(get_app_settings)) -> HealthResponse:
+    """Devuelve el estado operativo básico del servicio."""
     return HealthResponse(
         status="ok",
         service=settings.app_name,

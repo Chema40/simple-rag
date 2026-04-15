@@ -2,13 +2,13 @@ import re
 
 
 def normalize_whitespace(text: str) -> str:
-    """Collapse repeated whitespace and trim text."""
+    """Normaliza espacios repetidos y recorta los extremos del texto."""
 
     compact = re.sub(r"\s+", " ", text)
     return compact.strip()
 
 
 def clean_text(text: str) -> str:
-    """Apply light text normalization used before chunking/embedding."""
+    """Aplica una normalización ligera antes de chunking y embeddings."""
 
     return normalize_whitespace(text)

@@ -16,18 +16,19 @@ class VectorStore(Protocol):
         embeddings: list[list[float]],
         metadatas: list[dict],
     ) -> None:
-        """Persist chunks with vectors."""
+        """Persiste chunks junto con sus embeddings."""
 
     def query(
         self, namespace: str, query_embedding: list[float], top_k: int
     ) -> list[RetrievedChunk]:
-        """Retrieve top-k chunks for the query embedding."""
+        """Recupera los top-k chunks para un embedding de consulta."""
 
 
 class InMemoryVectorStore:
-    """Simple vector store used for tests and local debugging."""
+    """Vector store en memoria para tests y depuración local."""
 
     def __init__(self) -> None:
+        """Inicializa la estructura de almacenamiento en memoria por namespace."""
         self._data: dict[str, list[tuple[RetrievedChunk, list[float]]]] = defaultdict(list)
 
     def upsert(
@@ -39,6 +40,7 @@ class InMemoryVectorStore:
         embeddings: list[list[float]],
         metadatas: list[dict],
     ) -> None:
+        """Inserta o actualiza chunks en memoria."""
         existing = {item[0].chunk_id: item for item in self._data[namespace]}
         for chunk_id, document_id, text, embedding, metadata in zip(
             chunk_ids, document_ids, texts, embeddings, metadatas, strict=True
@@ -56,6 +58,7 @@ class InMemoryVectorStore:
     def query(
         self, namespace: str, query_embedding: list[float], top_k: int
     ) -> list[RetrievedChunk]:
+        """Busca chunks por similitud coseno y devuelve top-k."""
         candidates = self._data.get(namespace, [])
         scored: list[RetrievedChunk] = []
         for chunk, embedding in candidates:
@@ -74,9 +77,10 @@ class InMemoryVectorStore:
 
 
 class ChromaVectorStore:
-    """Chroma-backed persistent vector store."""
+    """Vector store persistente respaldado por ChromaDB."""
 
     def __init__(self, persist_directory: Path, collection_name: str) -> None:
+        """Inicializa cliente Chroma y colección base persistente."""
         try:
             import chromadb
         except ImportError as error:
@@ -95,6 +99,7 @@ class ChromaVectorStore:
         embeddings: list[list[float]],
         metadatas: list[dict],
     ) -> None:
+        """Inserta o actualiza chunks en una colección de Chroma."""
         collection = self._get_collection(namespace)
         payload_metadatas = []
         for document_id, metadata in zip(document_ids, metadatas, strict=True):
@@ -112,6 +117,7 @@ class ChromaVectorStore:
     def query(
         self, namespace: str, query_embedding: list[float], top_k: int
     ) -> list[RetrievedChunk]:
+        """Consulta Chroma por similitud y normaliza la salida de chunks."""
         collection = self._get_collection(namespace)
         result = collection.query(query_embeddings=[query_embedding], n_results=top_k)
 
@@ -139,11 +145,13 @@ class ChromaVectorStore:
         return chunks
 
     def _get_collection(self, namespace: str):
+        """Obtiene o crea la colección de Chroma para un namespace."""
         name = f"{self._base_collection_name}_{namespace}"
         return self._client.get_or_create_collection(name=name)
 
 
 def _cosine_similarity(left: list[float], right: list[float]) -> float:
+    """Calcula similitud coseno entre dos vectores de igual dimensión."""
     if len(left) != len(right):
         raise ValueError("Embedding dimensions must match")
     numerator = sum(a * b for a, b in zip(left, right, strict=True))
@@ -155,5 +163,6 @@ def _cosine_similarity(left: list[float], right: list[float]) -> float:
 
 
 def _distance_to_score(distance: float) -> float:
+    """Convierte distancia en un score normalizado entre 0 y 1."""
     score = 1.0 / (1.0 + max(distance, 0.0))
     return max(0.0, min(1.0, score))

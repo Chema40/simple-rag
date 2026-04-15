@@ -7,13 +7,15 @@ from app.utils.ids import stable_document_id
 
 
 class IngestionService:
-    """Orchestrates document ingestion into the vector store."""
+    """Orquesta la ingestión de documentos en el vector store."""
 
     def __init__(self, chunker: TextChunker, retriever: Retriever) -> None:
+        """Inyecta chunker y retriever para el pipeline de ingestión."""
         self._chunker = chunker
         self._retriever = retriever
 
     def ingest(self, documents: list[DocumentItem], namespace: str) -> IngestionResult:
+        """Trocea, embebe y persiste documentos dentro de un namespace."""
         if not documents:
             raise IngestionError("No documents were provided for ingestion.")
 

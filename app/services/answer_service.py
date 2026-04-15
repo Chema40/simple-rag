@@ -6,7 +6,7 @@ from app.services.retrieval_service import RetrievalService
 
 
 class AnswerService:
-    """Orchestrates the /ask workflow with simple agent logic."""
+    """Orquesta el flujo de `/ask` con lógica de agente simple."""
 
     def __init__(
         self,
@@ -15,12 +15,14 @@ class AnswerService:
         agent_service: AgentService,
         default_top_k: int = 4,
     ) -> None:
+        """Inyecta dependencias necesarias para responder preguntas."""
         self._retrieval_service = retrieval_service
         self._llm_service = llm_service
         self._agent_service = agent_service
         self._default_top_k = default_top_k
 
     def answer(self, question: str, namespace: str, top_k: int | None = None) -> AnswerResult:
+        """Responde una pregunta usando modo directo o RAG con un reintento."""
         effective_top_k = top_k or self._default_top_k
         decision = self._agent_service.decide_rag_usage(question)
         if decision == RagDecision.DIRECT_ANSWER:
@@ -74,6 +76,7 @@ class AnswerService:
         )
 
     def _retrieve(self, query: str, namespace: str, top_k: int) -> RetrievedContext:
+        """Recupera los chunks de contexto más relevantes para una consulta."""
         return self._retrieval_service.retrieve(query=query, namespace=namespace, top_k=top_k)
 
     def _build_grounded_answer(
@@ -82,6 +85,7 @@ class AnswerService:
         context: RetrievedContext,
         rewritten_query: str | None,
     ) -> AnswerResult:
+        """Construye una respuesta final apoyada en contexto recuperado."""
         answer = self._llm_service.answer_with_context(
             question=question,
             context_chunks=[chunk.text for chunk in context.chunks],
@@ -100,6 +104,7 @@ class AnswerService:
         chunks: list[RetrievedChunk],
         rewritten_query: str | None,
     ) -> AnswerResult:
+        """Construye una respuesta controlada cuando falta contexto suficiente."""
         return AnswerResult(
             answer=self._llm_service.insufficient_context_answer(),
             decision=RagDecision.USE_RAG,

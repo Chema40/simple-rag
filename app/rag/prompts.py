@@ -18,6 +18,7 @@ Devuelve una decisión breve y una explicación corta.
 
 
 def build_context_block(context_chunks: list[str]) -> str:
+    """Construye el bloque de contexto enumerado para el prompt."""
     if not context_chunks:
         return "No hay contexto disponible."
     lines = [f"[{index + 1}] {chunk}" for index, chunk in enumerate(context_chunks)]
@@ -25,5 +26,6 @@ def build_context_block(context_chunks: list[str]) -> str:
 
 
 def build_answer_user_prompt(question: str, context_chunks: list[str]) -> str:
+    """Construye el prompt de usuario combinando pregunta y contexto."""
     context = build_context_block(context_chunks)
     return f"Pregunta:\n{question}\n\nContexto:\n{context}"

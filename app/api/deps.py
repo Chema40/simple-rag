@@ -14,11 +14,13 @@ from app.services.retrieval_service import RetrievalService
 
 
 def get_app_settings() -> Settings:
+    """Expone la configuración para inyección de dependencias en FastAPI."""
     return get_settings()
 
 
 @lru_cache(maxsize=1)
 def get_chunker() -> TextChunker:
+    """Construye el chunker con parámetros de configuración actuales."""
     settings = get_settings()
     return TextChunker(
         chunk_size=settings.chunk_size,
@@ -27,6 +29,7 @@ def get_chunker() -> TextChunker:
 
 
 def _get_required_openai_api_key(settings: Settings) -> str:
+    """Valida y devuelve la API key obligatoria para runtime."""
     if settings.openai_api_key:
         return settings.openai_api_key
     raise AppConfigurationError(
@@ -36,6 +39,7 @@ def _get_required_openai_api_key(settings: Settings) -> str:
 
 @lru_cache(maxsize=1)
 def get_embedder() -> Embedder:
+    """Crea el adaptador de embeddings basado en OpenAI."""
     settings = get_settings()
     api_key = _get_required_openai_api_key(settings)
     try:
@@ -51,6 +55,7 @@ def get_embedder() -> Embedder:
 
 @lru_cache(maxsize=1)
 def get_vector_store() -> VectorStore:
+    """Crea el vector store persistente respaldado por ChromaDB."""
     settings = get_settings()
     try:
         return ChromaVectorStore(
@@ -65,6 +70,7 @@ def get_vector_store() -> VectorStore:
 
 @lru_cache(maxsize=1)
 def get_retriever() -> Retriever:
+    """Compone el recuperador semántico con embedder y vector store."""
     return Retriever(
         embedder=get_embedder(),
         vector_store=get_vector_store(),
@@ -73,11 +79,13 @@ def get_retriever() -> Retriever:
 
 @lru_cache(maxsize=1)
 def get_retrieval_service() -> RetrievalService:
+    """Devuelve el servicio de recuperación semántica."""
     return RetrievalService(retriever=get_retriever())
 
 
 @lru_cache(maxsize=1)
 def get_ingestion_service() -> IngestionService:
+    """Devuelve el servicio de ingestión de documentos."""
     return IngestionService(
         chunker=get_chunker(),
         retriever=get_retriever(),
@@ -86,6 +94,7 @@ def get_ingestion_service() -> IngestionService:
 
 @lru_cache(maxsize=1)
 def get_llm_service() -> LLMService:
+    """Devuelve el servicio LLM usando el cliente de OpenAI."""
     settings = get_settings()
     api_key = _get_required_openai_api_key(settings)
     try:
@@ -102,11 +111,13 @@ def get_llm_service() -> LLMService:
 
 @lru_cache(maxsize=1)
 def get_agent_service() -> AgentService:
+    """Devuelve el servicio con heurísticas del agente."""
     return AgentService()
 
 
 @lru_cache(maxsize=1)
 def get_answer_service() -> AnswerService:
+    """Compone el servicio principal de respuestas `/ask`."""
     settings = get_settings()
     return AnswerService(
         retrieval_service=get_retrieval_service(),

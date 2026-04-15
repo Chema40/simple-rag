@@ -5,27 +5,31 @@ from typing import Protocol
 
 class Embedder(Protocol):
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        """Return an embedding vector for each text."""
+        """Devuelve un embedding por cada texto de entrada."""
 
     def embed_query(self, text: str) -> list[float]:
-        """Return an embedding vector for one query."""
+        """Devuelve el embedding de una única consulta."""
 
 
 class HashEmbedder:
-    """Deterministic local embedder useful for tests and offline development."""
+    """Embedder determinista local útil para tests y modo offline."""
 
     def __init__(self, dimensions: int = 64) -> None:
+        """Configura la dimensionalidad del embedding hash."""
         if dimensions <= 0:
             raise ValueError("dimensions must be > 0")
         self._dimensions = dimensions
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        """Genera embeddings para una lista de textos."""
         return [self._embed(text) for text in texts]
 
     def embed_query(self, text: str) -> list[float]:
+        """Genera embedding para una consulta individual."""
         return self._embed(text)
 
     def _embed(self, text: str) -> list[float]:
+        """Genera vector hash normalizado para un texto."""
         values: list[float] = []
         for index in range(self._dimensions):
             digest = hashlib.sha256(f"{index}:{text}".encode("utf-8")).digest()
@@ -36,9 +40,10 @@ class HashEmbedder:
 
 
 class OpenAIEmbedder:
-    """OpenAI embeddings adapter with a minimal replaceable interface."""
+    """Adaptador de embeddings OpenAI con interfaz mínima sustituible."""
 
     def __init__(self, api_key: str, model: str = "text-embedding-3-small") -> None:
+        """Inicializa cliente OpenAI y modelo de embeddings."""
         try:
             from openai import OpenAI
         except ImportError as error:
@@ -48,11 +53,13 @@ class OpenAIEmbedder:
         self._model = model
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        """Solicita embeddings de múltiples textos a OpenAI."""
         if not texts:
             return []
         response = self._client.embeddings.create(model=self._model, input=texts)
         return [item.embedding for item in response.data]
 
     def embed_query(self, text: str) -> list[float]:
+        """Solicita el embedding de una consulta a OpenAI."""
         response = self._client.embeddings.create(model=self._model, input=[text])
         return response.data[0].embedding

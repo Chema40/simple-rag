@@ -4,9 +4,10 @@ from app.rag.vector_store import VectorStore
 
 
 class Retriever:
-    """Semantic retrieval over configured embedder + vector store."""
+    """Recuperación semántica usando embedder y vector store configurados."""
 
     def __init__(self, embedder: Embedder, vector_store: VectorStore) -> None:
+        """Inyecta componentes de embeddings y almacenamiento vectorial."""
         self._embedder = embedder
         self._vector_store = vector_store
 
@@ -18,6 +19,7 @@ class Retriever:
         texts: list[str],
         metadatas: list[dict] | None = None,
     ) -> int:
+        """Genera embeddings y persiste los chunks en el vector store."""
         if not chunk_ids:
             return 0
         payload_metadatas = metadatas or [{} for _ in chunk_ids]
@@ -33,6 +35,7 @@ class Retriever:
         return len(chunk_ids)
 
     def retrieve(self, namespace: str, query: str, top_k: int) -> RetrievedContext:
+        """Recupera los chunks más relevantes para una consulta."""
         query_embedding = self._embedder.embed_query(query)
         chunks: list[RetrievedChunk] = self._vector_store.query(
             namespace=namespace,

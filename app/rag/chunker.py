@@ -4,9 +4,10 @@ from app.utils.text import clean_text
 
 
 class TextChunker:
-    """Simple character-based chunker with configurable overlap."""
+    """Chunker simple basado en caracteres con solapamiento configurable."""
 
     def __init__(self, chunk_size: int = 800, chunk_overlap: int = 120) -> None:
+        """Valida y configura tamaño de chunk y solapamiento."""
         if chunk_size <= 0:
             raise ValueError("chunk_size must be > 0")
         if chunk_overlap < 0:
@@ -17,6 +18,7 @@ class TextChunker:
         self._chunk_overlap = chunk_overlap
 
     def split(self, document_id: str, text: str) -> list[DocumentChunk]:
+        """Divide un documento en chunks estables para indexación."""
         normalized = clean_text(text)
         if not normalized:
             return []

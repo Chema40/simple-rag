@@ -54,6 +54,7 @@ def build_script_vector_store(
     persist_directory: Path | None = None,
     collection_name: str | None = None,
 ) -> VectorStore:
+    """Construye vector store para scripts con fallback a memoria."""
     target_directory = persist_directory or settings.vector_store_dir
     target_collection = collection_name or settings.vector_store_collection
     try:
@@ -66,6 +67,7 @@ def build_script_vector_store(
 
 
 def main(namespace: str = DEFAULT_NAMESPACE) -> None:
+    """Ingesta documentos seed en el namespace indicado."""
     settings = get_settings()
     chunker = TextChunker(
         chunk_size=settings.chunk_size,

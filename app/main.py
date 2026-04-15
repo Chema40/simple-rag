@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    """Gestiona eventos de arranque/parada del ciclo de vida de FastAPI."""
     logger.info("Starting service '%s' in env '%s'", settings.app_name, settings.app_env)
     yield
 
@@ -37,6 +38,7 @@ app.add_middleware(
 async def handle_app_configuration_error(
     _request: Request, exc: AppConfigurationError
 ) -> JSONResponse:
+    """Traduce errores de configuración interna a respuesta HTTP controlada."""
     return JSONResponse(status_code=500, content={"detail": str(exc)})
 
 

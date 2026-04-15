@@ -40,4 +40,5 @@ class Settings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
+    """Devuelve la configuración de la aplicación cacheada."""
     return Settings()

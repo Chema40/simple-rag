@@ -2,7 +2,7 @@ import logging
 
 
 def configure_logging(level: str = "INFO") -> None:
-    """Set a minimal and predictable logging configuration."""
+    """Configura un logging mínimo y predecible para la aplicación."""
 
     numeric_level = getattr(logging, level.upper(), logging.INFO)
     logging.basicConfig(
