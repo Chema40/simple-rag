@@ -64,6 +64,7 @@ def test_evaluation_service_returns_aggregated_summary():
     assert 0.0 <= summary.avg_relevance <= 1.0
     assert 0.0 <= summary.avg_groundedness <= 1.0
     assert summary.pass_rate == 1.0
+    assert summary.results[0].notes is None
 
 
 def test_evaluation_service_handles_empty_dataset():
@@ -75,3 +76,23 @@ def test_evaluation_service_handles_empty_dataset():
     assert summary.avg_groundedness == 0.0
     assert summary.pass_rate == 0.0
     assert summary.results == []
+
+
+def test_evaluation_service_uses_expected_answer_for_pass_fail():
+    service = EvaluationService(answer_service=_AnswerServiceStub())
+    cases = [
+        EvaluationCaseItem(
+            case_id="1",
+            question="documento vacaciones",
+            expected_answer="resultado inexistente",
+            should_have_context=True,
+        )
+    ]
+
+    summary = service.run(cases=cases, namespace="default")
+
+    assert summary.total_cases == 1
+    assert summary.pass_rate == 0.0
+    assert summary.results[0].passed is False
+    assert summary.results[0].notes is not None
+    assert "expected_match_score=" in summary.results[0].notes

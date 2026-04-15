@@ -148,6 +148,17 @@ curl -X POST http://localhost:8000/ingest \
   }'
 ```
 
+El mismo endpoint también permite indexar archivos `txt`, `pdf` y `docx` (además de `md` y `json`) mediante `multipart/form-data`.
+
+```bash
+curl -X POST http://localhost:8000/ingest \
+  -F "namespace=default" \
+  -F "files=@./documento.txt"
+```
+
+Requiere `python-multipart` para procesar `multipart/form-data`.
+Límite por archivo: `10 MB`.
+
 ### `POST /ask`
 
 ```bash
@@ -190,6 +201,7 @@ pytest tests/rag -q
 
 Dataset:
 - `data/eval/eval_dataset.json`
+  - Si `expected_answer` está informado en un caso, también se usa para el criterio de `passed`.
 
 Seed de datos:
 

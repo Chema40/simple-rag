@@ -27,7 +27,18 @@ class EvaluationService:
                 [source.text for source in answer_result.sources],
                 has_sufficient_context,
             )
-            passed = has_sufficient_context == case.should_have_context
+            expected_match_score = self._compute_expected_answer_match(
+                expected_answer=case.expected_answer,
+                answer=answer_result.answer,
+            )
+            passes_context = has_sufficient_context == case.should_have_context
+            passes_expected_match = (
+                expected_match_score is None or expected_match_score >= 0.5
+            )
+            passed = passes_context and passes_expected_match
+            notes = None
+            if expected_match_score is not None:
+                notes = f"expected_match_score={expected_match_score:.4f}"
             results.append(
                 EvaluationResult(
                     case_id=case.case_id,
@@ -35,7 +46,7 @@ class EvaluationService:
                     groundedness_score=groundedness,
                     had_enough_context=has_sufficient_context,
                     passed=passed,
-                    notes=None,
+                    notes=notes,
                 )
             )
 
@@ -101,3 +112,17 @@ class EvaluationService:
             context_tokens.update(token for token in chunk.lower().split() if len(token) > 3)
         overlap = len(answer_tokens.intersection(context_tokens))
         return round(min(1.0, overlap / len(answer_tokens)), 4)
+
+    def _compute_expected_answer_match(self, expected_answer: str | None, answer: str) -> float | None:
+        if not expected_answer:
+            return None
+        expected_tokens = {
+            token for token in expected_answer.lower().split() if len(token) > 2
+        }
+        if not expected_tokens:
+            return None
+        answer_tokens = {
+            token for token in answer.lower().split() if len(token) > 2
+        }
+        overlap = len(expected_tokens.intersection(answer_tokens))
+        return round(min(1.0, overlap / len(expected_tokens)), 4)
