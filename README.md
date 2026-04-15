@@ -104,13 +104,23 @@ Variables principales:
 - `CHUNK_SIZE`, `CHUNK_OVERLAP`, `RETRIEVAL_TOP_K`
 
 Nota:
-- Si no hay `OPENAI_API_KEY`, la app usa fallback local (`HashEmbedder` + `RuleBasedClient`) para facilitar desarrollo y tests.
+- **Runtime API** (`/ingest`, `/ask`) requiere `OPENAI_API_KEY` y `chromadb` disponible.
+- Si falta configuración o dependencia crítica, la API devuelve error controlado con detalle explícito.
+- Los scripts de seed/evaluación siguen un modo determinista local para reproducibilidad.
 
 ## Ejecución de la API
 
 ```bash
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+Requisitos mínimos para runtime API:
+- `OPENAI_API_KEY` configurada.
+- `chromadb` instalado (incluido en `requirements.txt`).
+
+Ejemplos de errores operativos esperables:
+- `Missing required OPENAI_API_KEY. Runtime API requires OpenAI for chat and embeddings.`
+- `ChromaDB vector store is unavailable. Ensure the 'chromadb' package is installed.`
 
 ## Endpoints y ejemplos
 
@@ -187,11 +197,15 @@ Seed de datos:
 python scripts/seed_data.py
 ```
 
+`seed_data.py` usa `HashEmbedder` y prioriza `ChromaVectorStore`; si `chromadb` no está disponible, usa `InMemoryVectorStore` solo dentro del script.
+
 Ejecución de evaluación:
 
 ```bash
 python scripts/run_eval.py
 ```
+
+`run_eval.py` usa `HashEmbedder` + `RuleBasedClient` para evitar coste de inferencia y mantener resultados reproducibles.
 
 Salida esperada:
 - métricas agregadas (`avg_relevance`, `avg_groundedness`, `pass_rate`)
@@ -205,7 +219,8 @@ Salida esperada:
   - interfaz de embeddings (`Embedder`)
   - interfaz de vector store (`VectorStore`)
   - implementación persistente (`ChromaVectorStore`) y local (`InMemoryVectorStore`)
-- **Fallback local** para desarrollo/testing sin red.
+- **Runtime estricto en API**: OpenAI + ChromaDB obligatorios en dependencias HTTP.
+- **Modo determinista en scripts**: fallback local permitido solo en `scripts/`.
 - **Heurísticas explícitas** de agente en vez de frameworks complejos.
 - **Testabilidad**: inyección de dependencias y dobles en tests.
 

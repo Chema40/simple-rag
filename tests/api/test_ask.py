@@ -1,4 +1,5 @@
 from app.api.deps import get_answer_service
+from app.core.exceptions import AppConfigurationError
 from app.domain.enums import ContextStatus, RagDecision, ResponseType
 from app.domain.models import AnswerResult, RetrievedChunk
 from app.main import app
@@ -56,5 +57,18 @@ def test_ask_maps_value_error_to_http_400(client):
 
 
 def test_ask_validates_request_body(client):
+    app.dependency_overrides[get_answer_service] = lambda: _OkAnswerService()
     response = client.post("/ask", json={"question": "", "top_k": 2})
     assert response.status_code == 422
+
+
+def test_ask_returns_controlled_error_on_runtime_misconfiguration(client):
+    def _raise_config_error():
+        raise AppConfigurationError("Missing required OPENAI_API_KEY.")
+
+    app.dependency_overrides[get_answer_service] = _raise_config_error
+
+    response = client.post("/ask", json={"question": "x"})
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Missing required OPENAI_API_KEY."

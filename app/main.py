@@ -1,17 +1,20 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app.api.routes.ask import router as ask_router
 from app.api.routes.health import router as health_router
 from app.api.routes.ingest import router as ingest_router
 from app.core.config import get_settings
+from app.core.exceptions import AppConfigurationError
 from app.core.logging import configure_logging
 
 settings = get_settings()
 configure_logging(settings.app_log_level)
 logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -20,6 +23,15 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+
+
+@app.exception_handler(AppConfigurationError)
+async def handle_app_configuration_error(
+    _request: Request, exc: AppConfigurationError
+) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
+
+
 app.include_router(health_router)
 app.include_router(ingest_router)
 app.include_router(ask_router)
